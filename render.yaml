@@ -14,7 +14,7 @@ services:
       - key: NEXORA_SECRET_KEY
         generateValue: true
       - key: NEXORA_CORS_ORIGINS
-        value: https://nexora.pages.dev,http://localhost:5173
+        value: https://nexora-7sn.pages.dev,https://nexora.pages.dev,http://localhost:5173
       - key: DATABASE_URL
         sync: false
       - key: SOCRATA_APP_TOKEN
