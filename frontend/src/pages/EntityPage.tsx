@@ -55,8 +55,8 @@ export function EntityPage() {
     grid: { left: 160, right: 20, top: 16, bottom: 24 },
     xAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8", formatter: (v: number) => `$${Math.round(v / 1_000_000)}M` },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085", formatter: (v: number) => `$${Math.round(v / 1_000_000)}M` },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     yAxis: {
       type: "category" as const,
@@ -64,14 +64,14 @@ export function EntityPage() {
       data: (analysis?.top_suppliers ?? []).slice(0, 7).map((s) =>
         s.label.length > 26 ? `${s.label.slice(0, 26)}…` : s.label
       ),
-      axisLabel: { color: "#e2e8f0", fontSize: 11 },
+      axisLabel: { color: "#344054", fontSize: 11 },
     },
     series: [
       {
         name: "Valor Contratado (COP)",
         type: "bar" as const,
         data: (analysis?.top_suppliers ?? []).slice(0, 7).map((s) => Number(s.total_value_cop)),
-        itemStyle: { color: "#10b981", borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color: "#21966B", borderRadius: [0, 4, 4, 0] },
       },
     ],
   };
@@ -83,19 +83,19 @@ export function EntityPage() {
     xAxis: {
       type: "category" as const,
       data: (analysis?.by_year ?? []).map((y) => y.label),
-      axisLabel: { color: "#94a3b8" },
+      axisLabel: { color: "#667085" },
     },
     yAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8" },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085" },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     series: [
       {
         name: "Contratos",
         type: "bar" as const,
         data: (analysis?.by_year ?? []).map((y) => y.count),
-        itemStyle: { color: "#38bdf8", borderRadius: [4, 4, 0, 0] },
+        itemStyle: { color: "#245A9C", borderRadius: [4, 4, 0, 0] },
       },
     ],
   };

@@ -84,8 +84,8 @@ export function MarketDiscoveryPage() {
     xAxis: {
       type: "value" as const,
       max: 100,
-      axisLabel: { color: "#94a3b8" },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085" },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     yAxis: {
       type: "category" as const,
@@ -93,14 +93,14 @@ export function MarketDiscoveryPage() {
       data: (data?.discovery.niches ?? []).slice(0, 8).map((n) =>
         n.niche_name.length > 30 ? `${n.niche_name.slice(0, 30)}…` : n.niche_name
       ),
-      axisLabel: { color: "#e2e8f0", fontSize: 11 },
+      axisLabel: { color: "#344054", fontSize: 11 },
     },
     series: [
       {
         name: "Índice de Oportunidad",
         type: "bar" as const,
         data: (data?.discovery.niches ?? []).slice(0, 8).map((n) => n.opportunity_index),
-        itemStyle: { color: "#10b981", borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color: "#21966B", borderRadius: [0, 4, 4, 0] },
       },
     ],
   };
@@ -112,19 +112,19 @@ export function MarketDiscoveryPage() {
     xAxis: {
       type: "category" as const,
       data: (data?.analytics.value_ranges ?? []).map((x) => x.label),
-      axisLabel: { color: "#94a3b8", fontSize: 10, rotate: 12 },
+      axisLabel: { color: "#667085", fontSize: 10, rotate: 12 },
     },
     yAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8" },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085" },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     series: [
       {
         name: "Contratos",
         type: "bar" as const,
         data: (data?.analytics.value_ranges ?? []).map((x) => x.count),
-        itemStyle: { color: "#38bdf8", borderRadius: [4, 4, 0, 0] },
+        itemStyle: { color: "#245A9C", borderRadius: [4, 4, 0, 0] },
       },
     ],
   };
@@ -135,8 +135,8 @@ export function MarketDiscoveryPage() {
     grid: { left: 170, right: 20, top: 14, bottom: 24 },
     xAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8" },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085" },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     yAxis: {
       type: "category" as const,
@@ -144,14 +144,14 @@ export function MarketDiscoveryPage() {
       data: (data?.analytics.concentration_by_category ?? []).slice(0, 7).map((c) =>
         c.category.length > 26 ? `${c.category.slice(0, 26)}…` : c.category
       ),
-      axisLabel: { color: "#e2e8f0", fontSize: 11 },
+      axisLabel: { color: "#344054", fontSize: 11 },
     },
     series: [
       {
         name: "Contratos / Proveedor",
         type: "bar" as const,
         data: (data?.analytics.concentration_by_category ?? []).slice(0, 7).map((c) => c.contracts_per_supplier),
-        itemStyle: { color: "#f59e0b", borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color: "#20A6A6", borderRadius: [0, 4, 4, 0] },
       },
     ],
   };
@@ -260,7 +260,7 @@ export function MarketDiscoveryPage() {
               <Compass size={18} color="var(--accent)" />
               <strong>Ranking de Nichos y Necesidades Recurrentes ({data.discovery.niches_count})</strong>
             </div>
-            <p style={{ color: "#fbbf24", fontSize: "0.8rem", marginBottom: 12 }}>
+            <p style={{ color: "#B45309", fontSize: "0.8rem", marginBottom: 12 }}>
               <AlertTriangle size={13} style={{ verticalAlign: "middle", marginRight: 4 }} />
               {data.discovery.methodology.disclaimer}
             </p>
@@ -362,7 +362,7 @@ export function MarketDiscoveryPage() {
                   </ul>
                 </div>
                 <div style={{ background: "var(--bg)", padding: 12, borderRadius: 8, border: "1px solid var(--border)" }}>
-                  <strong style={{ fontSize: "0.84rem", color: "#fbbf24" }}>Riesgos y Limitaciones</strong>
+                  <strong style={{ fontSize: "0.84rem", color: "#B45309" }}>Riesgos y Limitaciones</strong>
                   <ul style={{ paddingLeft: 16, marginTop: 6, fontSize: "0.82rem", display: "grid", gap: 4 }}>
                     {selectedNiche.risks_and_limitations.map((r, i) => <li key={i}>{r}</li>)}
                   </ul>

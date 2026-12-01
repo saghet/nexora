@@ -59,19 +59,19 @@ export function CompetitorsPage() {
       data: (result?.competitors ?? []).map((c) =>
         c.name.length > 20 ? `${c.name.slice(0, 20)}…` : c.name
       ),
-      axisLabel: { color: "#cbd5e1", fontSize: 11 },
+      axisLabel: { color: "#344054", fontSize: 11 },
     },
     yAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8", formatter: (v: number) => `$${Math.round(v / 1_000_000)}M` },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085", formatter: (v: number) => `$${Math.round(v / 1_000_000)}M` },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     series: [
       {
         name: "Valor Acumulado (COP)",
         type: "bar" as const,
         data: (result?.competitors ?? []).map((c) => Number(c.summary.total_value_cop)),
-        itemStyle: { color: "#38bdf8", borderRadius: [4, 4, 0, 0] },
+        itemStyle: { color: "#245A9C", borderRadius: [4, 4, 0, 0] },
       },
     ],
   };
