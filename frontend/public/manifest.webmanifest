@@ -1,0 +1,19 @@
+{
+  "name": "NEXORA — Business Intelligence Platform",
+  "short_name": "NEXORA",
+  "description": "Inteligencia de mercado de contratación pública colombiana (SECOP I y II, nichos <= $200M COP).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "any",
+  "lang": "es-CO",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

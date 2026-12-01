@@ -192,7 +192,7 @@ export function ContractsPage() {
           </button>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10, marginTop: 12 }}>
+        <div className="filters-grid" style={{ marginTop: 12 }}>
           <select
             className="input"
             value={sourceSystem}
@@ -310,7 +310,7 @@ export function ContractsPage() {
           </div>
 
           {result.contracts.length > 0 && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16, marginBottom: 20 }}>
+            <div className="charts-grid" style={{ marginBottom: 20 }}>
               <div className="card">
                 <strong style={{ fontSize: "0.9rem" }}>Contratos por Año</strong>
                 <EChartBox option={yearChartOption} />
@@ -328,7 +328,61 @@ export function ContractsPage() {
 
           <div className="card">
             <strong>Historial Contractual ({result.contracts.length} registros)</strong>
-            <div className="table-wrap">
+
+            {/* Mobile Cards View */}
+            <div className="mobile-cards-only">
+              {result.contracts.length === 0 ? (
+                <p style={{ color: "var(--muted)", textAlign: "center", padding: 16 }}>
+                  No se encontraron contratos para este documento con los filtros aplicados.
+                </p>
+              ) : (
+                result.contracts.map((c) => {
+                  const isExpanded = expandedId === c.contract_id;
+                  return (
+                    <div className="mobile-record-card" key={`m-${c.source_dataset}-${c.contract_id}`}>
+                      <div className="mobile-record-row">
+                        <span className="badge badge-info">{c.source_system}</span>
+                        <span className="badge badge-muted">{c.signed_at || "N/D"}</span>
+                        {c.is_lte_200m_cop && <span className="badge badge-ok">≤ $200M</span>}
+                      </div>
+                      <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{c.entity_name}</div>
+                      <div style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
+                        <strong>Proveedor:</strong> {c.contractor_name}
+                      </div>
+                      <div style={{ fontSize: "0.84rem" }}>
+                        {(c.object_description || "Sin descripción").slice(0, isExpanded ? 400 : 110)}
+                        {!isExpanded && (c.object_description || "").length > 110 ? "…" : ""}
+                      </div>
+                      <div className="mobile-record-row">
+                        <strong style={{ color: "var(--success)" }}>{formatCOP(c.contract_value_cop)}</strong>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-compact"
+                          onClick={() => setExpandedId(isExpanded ? null : c.contract_id)}
+                        >
+                          {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                          {isExpanded ? "Menos" : `Detalles (${c.additions_count} adic.)`}
+                        </button>
+                      </div>
+                      {isExpanded && (
+                        <div style={{ borderTop: "1px solid var(--border)", paddingTop: 8, fontSize: "0.78rem", color: "var(--muted)", display: "grid", gap: 4 }}>
+                          <div><strong>Modalidad:</strong> {c.modality || "N/D"}</div>
+                          <div><strong>Estado:</strong> {c.status || "N/D"}</div>
+                          <div><strong>Ubicación:</strong> {[c.department, c.municipality].filter(Boolean).join(" · ") || "N/D"}</div>
+                          {c.source_url && (
+                            <a href={c.source_url} target="_blank" rel="noreferrer" style={{ color: "var(--accent)" }}>
+                              Ver en SECOP <ExternalLink size={12} />
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="table-wrap desktop-table-only">
               <table>
                 <thead>
                   <tr>

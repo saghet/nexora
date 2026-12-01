@@ -168,7 +168,7 @@ export function OpportunitiesPage() {
           </button>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, marginTop: 12 }}>
+        <div className="filters-grid" style={{ marginTop: 12 }}>
           {mode === "processes" ? (
             <>
               <select className="input" value={department} onChange={(e) => setDepartment(e.target.value)}>
@@ -244,7 +244,7 @@ export function OpportunitiesPage() {
           </div>
 
           {procRes.items.length > 0 && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16, marginBottom: 20 }}>
+            <div className="charts-grid" style={{ marginBottom: 20 }}>
               <div className="card">
                 <strong style={{ fontSize: "0.9rem" }}>Top Entidades Compradoras (Presupuesto)</strong>
                 <EChartBox option={buyersChart} />
@@ -258,7 +258,27 @@ export function OpportunitiesPage() {
 
           <div className="card">
             <strong>Procesos Abiertos Detectados ({procRes.items.length})</strong>
-            <div className="table-wrap">
+            <div className="mobile-cards-only">
+              {procRes.items.map((p) => (
+                <div className="mobile-record-card" key={`m-${p.process_id}`}>
+                  <div className="mobile-record-row">
+                    <span className="badge badge-info">{p.published_at || "N/D"}</span>
+                    {p.is_lte_200m_cop && <span className="badge badge-ok">≤ $200M</span>}
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{p.entity_name}</div>
+                  <div style={{ fontSize: "0.84rem" }}>{p.title}</div>
+                  <div className="mobile-record-row">
+                    <strong style={{ color: "var(--success)" }}>{formatCOP(p.base_price_cop)}</strong>
+                    {p.source_url && (
+                      <a href={p.source_url} target="_blank" rel="noreferrer" className="btn btn-secondary btn-compact">
+                        SECOP <ExternalLink size={12} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="table-wrap desktop-table-only">
               <table>
                 <thead>
                   <tr>

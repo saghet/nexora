@@ -194,15 +194,15 @@ export function DashboardPage() {
         </button>
       </div>
 
-      <div className="card" style={{ marginBottom: 20 }}>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-          <select className="input" style={{ width: 140 }} value={year} onChange={(e) => setYear(Number(e.target.value))}>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <div className="filters-grid">
+          <select aria-label="Filtrar por año" className="input" value={year} onChange={(e) => setYear(Number(e.target.value))}>
             {[2026, 2025, 2024, 2023, 2022].map((y) => (
               <option key={y} value={y}>Año: {y}</option>
             ))}
           </select>
 
-          <select className="input" style={{ flex: "1 1 220px" }} value={department} onChange={(e) => setDepartment(e.target.value)}>
+          <select aria-label="Filtrar por departamento" className="input" value={department} onChange={(e) => setDepartment(e.target.value)}>
             <option value="">Departamento (DIVIPOLA): Todo Colombia</option>
             {departments.map((d) => (
               <option key={d.code} value={d.name}>{d.name}</option>
@@ -259,7 +259,7 @@ export function DashboardPage() {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 16 }}>
+          <div className="charts-grid">
             <div className="card">
               <strong style={{ fontSize: "0.9rem" }}>Evolución Mensual de Contratos</strong>
               <EChartBox option={monthlyContractsOpt} />

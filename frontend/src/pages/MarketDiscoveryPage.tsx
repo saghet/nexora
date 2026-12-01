@@ -180,15 +180,15 @@ export function MarketDiscoveryPage() {
       </div>
 
       <form className="card" onSubmit={handleSubmit}>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-          <select className="input" style={{ width: 130 }} value={year} onChange={(e) => setYear(e.target.value)}>
+        <div className="filters-grid">
+          <select aria-label="Año" className="input" value={year} onChange={(e) => setYear(e.target.value)}>
             {[2026, 2025, 2024, 2023].map((y) => (
               <option key={y} value={String(y)}>Año {y}</option>
             ))}
           </select>
           <input
+            aria-label="Límite en pesos COP"
             className="input"
-            style={{ width: 210 }}
             type="number"
             min={1000000}
             step={10000000}
@@ -196,14 +196,14 @@ export function MarketDiscoveryPage() {
             onChange={(e) => setMaxValue(e.target.value)}
             placeholder="Límite COP (ej. 200000000)"
           />
-          <select className="input" style={{ flex: "1 1 220px" }} value={department} onChange={(e) => setDepartment(e.target.value)}>
+          <select aria-label="Departamento" className="input" value={department} onChange={(e) => setDepartment(e.target.value)}>
             <option value="">Todo Colombia (DIVIPOLA)</option>
             {departments.map((d) => (
               <option key={d.code} value={d.name}>{d.name}</option>
             ))}
           </select>
           <button type="submit" className="btn" disabled={loading}>
-            <RefreshCw size={15} /> {loading ? "Analizando mercado..." : "Analizar nichos"}
+            <RefreshCw size={15} /> {loading ? "Analizando..." : "Analizar nichos"}
           </button>
         </div>
       </form>
@@ -243,7 +243,7 @@ export function MarketDiscoveryPage() {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16 }}>
+          <div className="charts-grid">
             <div className="card">
               <strong style={{ fontSize: "0.9rem" }}>Ranking de Nichos (Índice de Oportunidad 0–100)</strong>
               <EChartBox option={nicheRankChart} />
@@ -267,7 +267,37 @@ export function MarketDiscoveryPage() {
               <AlertTriangle size={13} style={{ verticalAlign: "middle", marginRight: 4 }} />
               {data.discovery.methodology.disclaimer}
             </p>
-            <div className="table-wrap">
+            {/* Mobile Cards View */}
+            <div className="mobile-cards-only">
+              {data.discovery.niches.map((n) => (
+                <div className="mobile-record-card" key={`m-${n.niche_name}`}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <span className="badge badge-ok">Índice {n.opportunity_index}/100</span>
+                    <span className="badge badge-info">{n.demand_trend}</span>
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: "0.94rem" }}>{n.niche_name}</div>
+                  <div style={{ fontSize: "0.78rem", color: "var(--muted)" }}>{n.category}</div>
+                  <div className="mobile-record-row">
+                    <span>Contratos: <strong>{n.contracts_count}</strong></span>
+                    <span>Valor: <strong>{formatCOP(n.total_value_cop)}</strong></span>
+                  </div>
+                  <div className="mobile-record-row">
+                    <span>{n.buyers_count} entidades</span>
+                    <span>{n.suppliers_count} prov. (Top3: {n.top3_supplier_share_pct}%)</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-compact"
+                    onClick={() => setSelectedNiche(n)}
+                  >
+                    Inspeccionar nicho
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop/Tablet Table View */}
+            <div className="table-wrap desktop-table-only">
               <table>
                 <thead>
                   <tr>

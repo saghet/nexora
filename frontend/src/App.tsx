@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, Suspense, lazy, useEffect, useState } from "react";
 import {
   Activity,
   Bell,
@@ -10,23 +10,15 @@ import {
   Landmark,
   LayoutDashboard,
   LogOut,
+  Menu,
   Radar,
   RefreshCw,
   ShieldCheck,
   Sparkles,
   UserCheck,
   UserSearch,
+  X,
 } from "lucide-react";
-import { AiPage } from "./pages/AiPage";
-import { CompetitorsPage } from "./pages/CompetitorsPage";
-import { ContractsPage } from "./pages/ContractsPage";
-import { DashboardPage } from "./pages/DashboardPage";
-import { EntityPage } from "./pages/EntityPage";
-import { MarketDiscoveryPage } from "./pages/MarketDiscoveryPage";
-import { MarketExplorerPage } from "./pages/MarketExplorerPage";
-import { MonitorPage } from "./pages/MonitorPage";
-import { OpportunitiesPage } from "./pages/OpportunitiesPage";
-import { Profile360Page } from "./pages/Profile360Page";
 import {
   HealthResponse,
   LiveCheckResponse,
@@ -34,6 +26,18 @@ import {
   UserProfile,
   nexoraApi,
 } from "./services/api";
+
+// Route-level code splitting: load only the active module
+const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
+const MarketDiscoveryPage = lazy(() => import("./pages/MarketDiscoveryPage").then((m) => ({ default: m.MarketDiscoveryPage })));
+const MarketExplorerPage = lazy(() => import("./pages/MarketExplorerPage").then((m) => ({ default: m.MarketExplorerPage })));
+const OpportunitiesPage = lazy(() => import("./pages/OpportunitiesPage").then((m) => ({ default: m.OpportunitiesPage })));
+const EntityPage = lazy(() => import("./pages/EntityPage").then((m) => ({ default: m.EntityPage })));
+const Profile360Page = lazy(() => import("./pages/Profile360Page").then((m) => ({ default: m.Profile360Page })));
+const ContractsPage = lazy(() => import("./pages/ContractsPage").then((m) => ({ default: m.ContractsPage })));
+const CompetitorsPage = lazy(() => import("./pages/CompetitorsPage").then((m) => ({ default: m.CompetitorsPage })));
+const AiPage = lazy(() => import("./pages/AiPage").then((m) => ({ default: m.AiPage })));
+const MonitorPage = lazy(() => import("./pages/MonitorPage").then((m) => ({ default: m.MonitorPage })));
 
 type ActiveTab =
   | "dashboard"
@@ -49,8 +53,33 @@ type ActiveTab =
   | "sources"
   | "account";
 
+const TAB_TITLES: Record<ActiveTab, string> = {
+  dashboard: "Dashboard Mercado",
+  market_discovery: "Market Discovery",
+  market_explorer: "Market Explorer",
+  opportunities: "Oportunidades & PAA",
+  entity: "Entidades Compradoras",
+  profile360: "Perfil 360 Tercero",
+  contracts: "Contratos por NIT/CC",
+  competitors: "Competidores",
+  ai: "NEXORA AI",
+  monitor: "Alertas & SaaS",
+  sources: "Fuentes Oficiales CO",
+  account: "Perfil y Admin",
+};
+
+function ModuleLoader() {
+  return (
+    <div className="card" role="status" aria-live="polite" style={{ padding: 24, textAlign: "center", color: "var(--muted)" }}>
+      Cargando módulo NEXORA...
+    </div>
+  );
+}
+
 export function App() {
   const [tab, setTab] = useState<ActiveTab>("market_discovery");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [catalog, setCatalog] = useState<SourcesCatalogResponse | null>(null);
   const [liveCheck, setLiveCheck] = useState<LiveCheckResponse | null>(null);
@@ -69,7 +98,28 @@ export function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  // Lock background scroll & bind Escape key when mobile drawer is open
   useEffect(() => {
+    if (drawerOpen) {
+      document.body.classList.add("drawer-open");
+    } else {
+      document.body.classList.remove("drawer-open");
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && drawerOpen) {
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.classList.remove("drawer-open");
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [drawerOpen]);
+
+  // Load sources catalog only when visiting the Sources tab
+  useEffect(() => {
+    if (tab !== "sources" || (health && catalog)) return;
     Promise.all([nexoraApi.getHealth(), nexoraApi.getSourcesCatalog()])
       .then(([h, c]) => {
         setHealth(h);
@@ -79,7 +129,7 @@ export function App() {
       .catch((err: Error) => {
         setApiError(`No se pudo conectar al backend FastAPI: ${err.message}`);
       });
-  }, []);
+  }, [tab, health, catalog]);
 
   useEffect(() => {
     if (!token) {
@@ -94,6 +144,11 @@ export function App() {
         setToken(null);
       });
   }, [token]);
+
+  const selectTab = (next: ActiveTab) => {
+    setTab(next);
+    setDrawerOpen(false);
+  };
 
   const handleLiveCheck = async () => {
     setCheckingLive(true);
@@ -142,72 +197,124 @@ export function App() {
 
   return (
     <div className="layout">
-      <aside className="sidebar">
-        <div className="brand">
-          <h1>NEXORA</h1>
-          <p>Inteligencia que conecta oportunidades</p>
+      {/* Mobile Sticky Top Header */}
+      <header className="mobile-topbar">
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Abrir menú de navegación"
+          aria-expanded={drawerOpen}
+          aria-controls="nexora-nav-drawer"
+          onClick={() => setDrawerOpen(true)}
+        >
+          <Menu size={20} />
+        </button>
+        <div className="mobile-topbar-brand">
+          <span className="mobile-topbar-title">NEXORA</span>
+          <span className="mobile-topbar-sub">{TAB_TITLES[tab]}</span>
+        </div>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Ir a NEXORA AI"
+          onClick={() => selectTab("ai")}
+        >
+          <Sparkles size={19} color="var(--accent)" />
+        </button>
+      </header>
+
+      {/* Mobile Drawer Backdrop */}
+      {drawerOpen && (
+        <div
+          className="drawer-backdrop"
+          aria-hidden="true"
+          onClick={() => setDrawerOpen(false)}
+        />
+      )}
+
+      {/* Navigation Drawer (Mobile) / Persistent Sidebar (Desktop) */}
+      <aside
+        id="nexora-nav-drawer"
+        className={`sidebar ${drawerOpen ? "open" : ""}`}
+        aria-label="Navegación principal"
+      >
+        <div className="sidebar-header">
+          <div className="brand">
+            <h1>NEXORA</h1>
+            <p>Inteligencia que conecta oportunidades</p>
+          </div>
+          <button
+            type="button"
+            className="icon-btn drawer-close-btn"
+            aria-label="Cerrar menú"
+            onClick={() => setDrawerOpen(false)}
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        <nav className="nav-section">
+        <nav className="nav-section" aria-label="Inteligencia de Mercado">
           <div className="nav-label">Inteligencia de Mercado</div>
-          <button type="button" className={`nav-btn ${tab === "dashboard" ? "active" : ""}`} onClick={() => setTab("dashboard")}>
+          <button type="button" className={`nav-btn ${tab === "dashboard" ? "active" : ""}`} onClick={() => selectTab("dashboard")}>
             <LayoutDashboard size={17} /> Dashboard Mercado
           </button>
-          <button type="button" className={`nav-btn ${tab === "market_discovery" ? "active" : ""}`} onClick={() => setTab("market_discovery")}>
+          <button type="button" className={`nav-btn ${tab === "market_discovery" ? "active" : ""}`} onClick={() => selectTab("market_discovery")}>
             <Compass size={17} /> Market Discovery
           </button>
-          <button type="button" className={`nav-btn ${tab === "market_explorer" ? "active" : ""}`} onClick={() => setTab("market_explorer")}>
+          <button type="button" className={`nav-btn ${tab === "market_explorer" ? "active" : ""}`} onClick={() => selectTab("market_explorer")}>
             <Globe2 size={17} /> Market Explorer
           </button>
-          <button type="button" className={`nav-btn ${tab === "opportunities" ? "active" : ""}`} onClick={() => setTab("opportunities")}>
+          <button type="button" className={`nav-btn ${tab === "opportunities" ? "active" : ""}`} onClick={() => selectTab("opportunities")}>
             <Radar size={17} /> Oportunidades & PAA
           </button>
-          <button type="button" className={`nav-btn ${tab === "entity" ? "active" : ""}`} onClick={() => setTab("entity")}>
+          <button type="button" className={`nav-btn ${tab === "entity" ? "active" : ""}`} onClick={() => selectTab("entity")}>
             <Landmark size={17} /> Entidades Compradoras
           </button>
-          <button type="button" className={`nav-btn ${tab === "ai" ? "active" : ""}`} onClick={() => setTab("ai")}>
+          <button type="button" className={`nav-btn ${tab === "ai" ? "active" : ""}`} onClick={() => selectTab("ai")}>
             <Sparkles size={17} /> NEXORA AI
           </button>
         </nav>
 
-        <nav className="nav-section">
+        <nav className="nav-section" aria-label="Third Party Intelligence">
           <div className="nav-label">Third Party Intelligence</div>
-          <button type="button" className={`nav-btn ${tab === "profile360" ? "active" : ""}`} onClick={() => setTab("profile360")}>
+          <button type="button" className={`nav-btn ${tab === "profile360" ? "active" : ""}`} onClick={() => selectTab("profile360")}>
             <UserSearch size={17} /> Perfil 360 Tercero
           </button>
-          <button type="button" className={`nav-btn ${tab === "contracts" ? "active" : ""}`} onClick={() => setTab("contracts")}>
+          <button type="button" className={`nav-btn ${tab === "contracts" ? "active" : ""}`} onClick={() => selectTab("contracts")}>
             <FileText size={17} /> Contratos por NIT/CC
           </button>
-          <button type="button" className={`nav-btn ${tab === "competitors" ? "active" : ""}`} onClick={() => setTab("competitors")}>
+          <button type="button" className={`nav-btn ${tab === "competitors" ? "active" : ""}`} onClick={() => selectTab("competitors")}>
             <GitCompareArrows size={17} /> Competidores
           </button>
         </nav>
 
-        <nav className="nav-section">
+        <nav className="nav-section" aria-label="Operación y SaaS">
           <div className="nav-label">Operación & SaaS</div>
-          <button type="button" className={`nav-btn ${tab === "monitor" ? "active" : ""}`} onClick={() => setTab("monitor")}>
+          <button type="button" className={`nav-btn ${tab === "monitor" ? "active" : ""}`} onClick={() => selectTab("monitor")}>
             <Bell size={17} /> Alertas & Planes SaaS
           </button>
-          <button type="button" className={`nav-btn ${tab === "sources" ? "active" : ""}`} onClick={() => setTab("sources")}>
+          <button type="button" className={`nav-btn ${tab === "sources" ? "active" : ""}`} onClick={() => selectTab("sources")}>
             <Database size={17} /> Fuentes Oficiales CO
           </button>
-          <button type="button" className={`nav-btn ${tab === "account" ? "active" : ""}`} onClick={() => setTab("account")}>
+          <button type="button" className={`nav-btn ${tab === "account" ? "active" : ""}`} onClick={() => selectTab("account")}>
             <UserCheck size={17} /> Administración
           </button>
         </nav>
       </aside>
 
-      <main className="main">
-        {tab === "dashboard" && <DashboardPage />}
-        {tab === "market_discovery" && <MarketDiscoveryPage />}
-        {tab === "market_explorer" && <MarketExplorerPage />}
-        {tab === "opportunities" && <OpportunitiesPage />}
-        {tab === "entity" && <EntityPage />}
-        {tab === "profile360" && <Profile360Page />}
-        {tab === "contracts" && <ContractsPage />}
-        {tab === "competitors" && <CompetitorsPage />}
-        {tab === "ai" && <AiPage />}
-        {tab === "monitor" && <MonitorPage token={token} onGoToAccount={() => setTab("account")} />}
+      <main className="main" id="main-content">
+        <Suspense fallback={<ModuleLoader />}>
+          {tab === "dashboard" && <DashboardPage />}
+          {tab === "market_discovery" && <MarketDiscoveryPage />}
+          {tab === "market_explorer" && <MarketExplorerPage />}
+          {tab === "opportunities" && <OpportunitiesPage />}
+          {tab === "entity" && <EntityPage />}
+          {tab === "profile360" && <Profile360Page />}
+          {tab === "contracts" && <ContractsPage />}
+          {tab === "competitors" && <CompetitorsPage />}
+          {tab === "ai" && <AiPage />}
+          {tab === "monitor" && <MonitorPage token={token} onGoToAccount={() => selectTab("account")} />}
+        </Suspense>
 
         {tab === "sources" && (
           <>
@@ -302,7 +409,7 @@ export function App() {
               </div>
             ) : (
               <>
-                <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+                <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
                   <button type="button" className={`btn ${authMode === "login" ? "" : "btn-secondary"}`} onClick={() => setAuthMode("login")}>
                     Iniciar sesión
                   </button>
@@ -314,13 +421,18 @@ export function App() {
                 <form className="form-grid" onSubmit={handleAuthSubmit}>
                   {authMode === "register" && (
                     <>
-                      <input className="input" placeholder="Nombre de la empresa / organización" value={orgName} onChange={(e) => setOrgName(e.target.value)} required />
-                      <input className="input" placeholder="NIT (opcional)" value={taxId} onChange={(e) => setTaxId(e.target.value)} />
-                      <input className="input" placeholder="Nombre completo" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+                      <label className="sr-only" htmlFor="reg-org">Nombre de la empresa</label>
+                      <input id="reg-org" className="input" placeholder="Nombre de la empresa / organización" value={orgName} onChange={(e) => setOrgName(e.target.value)} required />
+                      <label className="sr-only" htmlFor="reg-nit">NIT</label>
+                      <input id="reg-nit" className="input" placeholder="NIT (opcional)" value={taxId} onChange={(e) => setTaxId(e.target.value)} />
+                      <label className="sr-only" htmlFor="reg-name">Nombre completo</label>
+                      <input id="reg-name" className="input" placeholder="Nombre completo" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
                     </>
                   )}
-                  <input className="input" type="email" placeholder="Correo corporativo" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                  <input className="input" type="password" placeholder="Contraseña (mín. 8 caracteres)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+                  <label className="sr-only" htmlFor="auth-email">Correo corporativo</label>
+                  <input id="auth-email" className="input" type="email" placeholder="Correo corporativo" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  <label className="sr-only" htmlFor="auth-pass">Contraseña</label>
+                  <input id="auth-pass" className="input" type="password" placeholder="Contraseña (mín. 8 caracteres)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
                   <button type="submit" className="btn" disabled={submitting}>
                     {submitting ? "Procesando..." : authMode === "register" ? "Crear organización (Plan FREE)" : "Ingresar"}
                   </button>
@@ -330,6 +442,30 @@ export function App() {
           </div>
         )}
       </main>
+
+      {/* Mobile Bottom Navigation Bar (5 priority modules) */}
+      <nav className="bottom-nav" aria-label="Navegación rápida móvil">
+        <button type="button" className={`bottom-nav-btn ${tab === "dashboard" ? "active" : ""}`} onClick={() => selectTab("dashboard")}>
+          <LayoutDashboard size={18} />
+          <span>Dashboard</span>
+        </button>
+        <button type="button" className={`bottom-nav-btn ${tab === "market_discovery" ? "active" : ""}`} onClick={() => selectTab("market_discovery")}>
+          <Compass size={18} />
+          <span>Discovery</span>
+        </button>
+        <button type="button" className={`bottom-nav-btn ${tab === "contracts" ? "active" : ""}`} onClick={() => selectTab("contracts")}>
+          <FileText size={18} />
+          <span>Contratos</span>
+        </button>
+        <button type="button" className={`bottom-nav-btn ${tab === "opportunities" ? "active" : ""}`} onClick={() => selectTab("opportunities")}>
+          <Radar size={18} />
+          <span>Oportun.</span>
+        </button>
+        <button type="button" className={`bottom-nav-btn ${tab === "account" ? "active" : ""}`} onClick={() => selectTab("account")}>
+          <UserCheck size={18} />
+          <span>Cuenta</span>
+        </button>
+      </nav>
     </div>
   );
 }

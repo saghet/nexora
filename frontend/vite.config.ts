@@ -7,4 +7,15 @@ export default defineConfig({
     host: "0.0.0.0",
     port: 5173,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom"],
+          "vendor-echarts": ["echarts/core", "echarts/charts", "echarts/components", "echarts/renderers"],
+          "vendor-icons": ["lucide-react"],
+        },
+      },
+    },
+  },
 });

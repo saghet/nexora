@@ -208,7 +208,7 @@ export function EntityPage() {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16 }}>
+          <div className="charts-grid">
             <div className="card">
               <strong style={{ fontSize: "0.9rem" }}>Proveedores Recurrentes (Top por Valor)</strong>
               <EChartBox option={suppliersChart} />

@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { ExternalLink, Search } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink, Search } from "lucide-react";
 import { DepartmentItem, MarketExplorerResponse, nexoraApi } from "../services/api";
 
 function formatCOP(val: string | number): string {
@@ -20,6 +20,7 @@ export function MarketExplorerPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<MarketExplorerResponse | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const loadExplorer = async () => {
     setLoading(true);
@@ -63,7 +64,7 @@ export function MarketExplorerPage() {
       </div>
 
       <form className="card" onSubmit={handleSubmit}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10 }}>
+        <div className="filters-grid">
           <input
             className="input"
             placeholder="Palabra clave (ej. computadores, aseo, papelería)"
@@ -119,7 +120,57 @@ export function MarketExplorerPage() {
             <strong>Contratos Encontrados ({data.total_matched})</strong>
             <span className="badge badge-info">{data.meta.data_origin}</span>
           </div>
-          <div className="table-wrap">
+          {/* Mobile Cards View */}
+          <div className="mobile-cards-only">
+            {data.contracts.map((c) => {
+              const isOpen = expandedId === c.id;
+              return (
+                <div className="mobile-record-card" key={`m-${c.id}`}>
+                  <div className="mobile-record-row">
+                    <span className="badge badge-info">{c.signed_at || "N/D"}</span>
+                    <span className="badge badge-ok">{c.status}</span>
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{c.entity_name}</div>
+                  <div style={{ fontSize: "0.82rem", color: "var(--muted)" }}>
+                    <strong>Proveedor:</strong> {c.contractor_name}
+                  </div>
+                  <div style={{ fontSize: "0.84rem" }}>
+                    {(c.object_description || "Sin descripción").slice(0, isOpen ? 400 : 100)}
+                    {!isOpen && (c.object_description || "").length > 100 ? "…" : ""}
+                  </div>
+                  <div className="mobile-record-row">
+                    <strong style={{ color: "var(--success)", fontSize: "0.95rem" }}>
+                      {formatCOP(c.contract_value_cop)}
+                    </strong>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-compact"
+                      onClick={() => setExpandedId(isOpen ? null : c.id)}
+                    >
+                      {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                      {isOpen ? "Menos" : "Detalles"}
+                    </button>
+                  </div>
+                  {isOpen && (
+                    <div style={{ borderTop: "1px solid var(--border)", paddingTop: 8, fontSize: "0.78rem", color: "var(--muted)", display: "grid", gap: 4 }}>
+                      <div><strong>Categoría:</strong> {c.market_category} ({c.classification_method})</div>
+                      <div><strong>Nicho:</strong> {c.recurrent_need_cluster}</div>
+                      <div><strong>Ubicación:</strong> {c.department} · {c.municipality}</div>
+                      <div><strong>Modalidad:</strong> {c.modality}</div>
+                      {c.source_url && (
+                        <a href={c.source_url} target="_blank" rel="noreferrer" style={{ color: "var(--accent)", marginTop: 4 }}>
+                          Abrir en SECOP <ExternalLink size={12} />
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop/Tablet Table View */}
+          <div className="table-wrap desktop-table-only">
             <table>
               <thead>
                 <tr>
