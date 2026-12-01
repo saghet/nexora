@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, ExternalLink, Search } from "lucide-react";
+import { CopCurrencyInput } from "../components/CopCurrencyInput";
 import { DepartmentItem, MarketExplorerResponse, nexoraApi } from "../services/api";
 
 function formatCOP(val: string | number): string {
@@ -88,21 +89,17 @@ export function MarketExplorerPage() {
             value={municipality}
             onChange={(e) => setMunicipality(e.target.value)}
           />
-          <input
-            className="input"
-            type="number"
-            min={0}
-            placeholder="Valor mínimo COP"
+          <CopCurrencyInput
+            ariaLabel="Valor mínimo COP"
             value={minValue}
-            onChange={(e) => setMinValue(e.target.value)}
+            onChange={setMinValue}
+            placeholder="Valor mínimo (ej. $ 10.000.000)"
           />
-          <input
-            className="input"
-            type="number"
-            min={0}
-            placeholder="Valor máximo COP"
+          <CopCurrencyInput
+            ariaLabel="Valor máximo COP"
             value={maxValue}
-            onChange={(e) => setMaxValue(e.target.value)}
+            onChange={setMaxValue}
+            placeholder="Valor máximo (ej. $ 200.000.000)"
           />
         </div>
         <div style={{ marginTop: 12 }}>

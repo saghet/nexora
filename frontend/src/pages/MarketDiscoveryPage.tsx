@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { AlertTriangle, Compass, Database, Download, ExternalLink, FileSpreadsheet, RefreshCw } from "lucide-react";
+import { CopCurrencyInput } from "../components/CopCurrencyInput";
 import { EChartBox } from "../components/EChartBox";
 import { DepartmentItem, MarketDiscoveryResponse, MarketNiche, nexoraApi } from "../services/api";
 
@@ -186,15 +187,11 @@ export function MarketDiscoveryPage() {
               <option key={y} value={String(y)}>Año {y}</option>
             ))}
           </select>
-          <input
-            aria-label="Límite en pesos COP"
-            className="input"
-            type="number"
-            min={1000000}
-            step={10000000}
+          <CopCurrencyInput
+            ariaLabel="Límite en pesos COP"
             value={maxValue}
-            onChange={(e) => setMaxValue(e.target.value)}
-            placeholder="Límite COP (ej. 200000000)"
+            onChange={setMaxValue}
+            placeholder="Límite COP (ej. $ 200.000.000)"
           />
           <select aria-label="Departamento" className="input" value={department} onChange={(e) => setDepartment(e.target.value)}>
             <option value="">Todo Colombia (DIVIPOLA)</option>

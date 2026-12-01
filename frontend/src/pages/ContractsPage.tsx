@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { Download, ExternalLink, FileSpreadsheet, Filter, Search, ChevronDown, ChevronUp } from "lucide-react";
+import { CopCurrencyInput } from "../components/CopCurrencyInput";
 import { EChartBox } from "../components/EChartBox";
 import { ContractSearchParams, ContractSearchResponse, nexoraApi } from "../services/api";
 
@@ -203,13 +204,11 @@ export function ContractsPage() {
             <option value="SECOP_I">Solo SECOP I</option>
           </select>
 
-          <input
-            className="input"
-            type="number"
-            min={0}
-            placeholder="Valor máximo (COP)"
+          <CopCurrencyInput
+            ariaLabel="Valor máximo COP"
             value={maxValueCop}
-            onChange={(e) => setMaxValueCop(e.target.value)}
+            onChange={setMaxValueCop}
+            placeholder="Valor máx. (ej. $ 200.000.000)"
           />
 
           <select className="input" value={year} onChange={(e) => setYear(e.target.value)}>

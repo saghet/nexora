@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { CheckCircle2, Compass, Cpu, ShieldCheck, Sparkles, UserSearch } from "lucide-react";
+import { CopCurrencyInput } from "../components/CopCurrencyInput";
 import { AiAnalyzeResponse, AiProviderInfo, DepartmentItem, MarketQuestionResponse, nexoraApi } from "../services/api";
 
 function formatCOP(val: string | number): string {
@@ -130,12 +131,11 @@ export function AiPage() {
                   <option key={y} value={String(y)}>Año {y}</option>
                 ))}
               </select>
-              <input
-                className="input"
-                type="number"
+              <CopCurrencyInput
+                ariaLabel="Límite COP"
                 value={maxValue}
-                onChange={(e) => setMaxValue(e.target.value)}
-                placeholder="Límite COP"
+                onChange={setMaxValue}
+                placeholder="Límite ($ 200.000.000)"
               />
               <select className="input" value={department} onChange={(e) => setDepartment(e.target.value)}>
                 <option value="">Todo Colombia</option>

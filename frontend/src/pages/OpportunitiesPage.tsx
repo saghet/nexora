@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { CalendarClock, ExternalLink, Filter, Radar, Search } from "lucide-react";
+import { CopCurrencyInput } from "../components/CopCurrencyInput";
 import { EChartBox } from "../components/EChartBox";
 import {
   DepartmentItem,
@@ -207,13 +208,11 @@ export function OpportunitiesPage() {
               />
             </>
           )}
-          <input
-            className="input"
-            type="number"
-            min={0}
-            placeholder="Presupuesto máx. (COP)"
+          <CopCurrencyInput
+            ariaLabel="Presupuesto máximo COP"
             value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)}
+            onChange={setMaxPrice}
+            placeholder="Presupuesto máx. ($ 200.000.000)"
           />
         </div>
       </form>
