@@ -88,21 +88,21 @@ export function OpportunitiesPage() {
     grid: { left: 155, right: 20, top: 16, bottom: 24 },
     xAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8", formatter: (v: number) => `$${Math.round(v / 1_000_000)}M` },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085", formatter: (v: number) => `$${Math.round(v / 1_000_000)}M` },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     yAxis: {
       type: "category" as const,
       inverse: true,
       data: activeByEntity.slice(0, 6).map((x) => (x.label.length > 25 ? `${x.label.slice(0, 25)}…` : x.label)),
-      axisLabel: { color: "#e2e8f0", fontSize: 11 },
+      axisLabel: { color: "#344054", fontSize: 11 },
     },
     series: [
       {
         name: "Presupuesto (COP)",
         type: "bar" as const,
         data: activeByEntity.slice(0, 6).map((x) => Number(x.total_value_cop)),
-        itemStyle: { color: "#38bdf8", borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color: "#245A9C", borderRadius: [0, 4, 4, 0] },
       },
     ],
   };
@@ -115,7 +115,7 @@ export function OpportunitiesPage() {
         name: "Modalidad",
         type: "pie" as const,
         radius: ["42%", "72%"],
-        label: { color: "#cbd5e1", fontSize: 11 },
+        label: { color: "#344054", fontSize: 11 },
         data: activeByModality.slice(0, 6).map((x) => ({ name: x.label, value: x.count })),
       },
     ],

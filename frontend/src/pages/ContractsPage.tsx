@@ -79,19 +79,19 @@ export function ContractsPage() {
     xAxis: {
       type: "category" as const,
       data: (result?.by_year ?? []).map((x) => x.label),
-      axisLabel: { color: "#94a3b8" },
+      axisLabel: { color: "#667085" },
     },
     yAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8" },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085" },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     series: [
       {
         name: "Contratos",
         type: "bar" as const,
         data: (result?.by_year ?? []).map((x) => x.count),
-        itemStyle: { color: "#38bdf8", borderRadius: [4, 4, 0, 0] },
+        itemStyle: { color: "#245A9C", borderRadius: [4, 4, 0, 0] },
       },
     ],
   };
@@ -102,8 +102,8 @@ export function ContractsPage() {
     grid: { left: 150, right: 24, top: 16, bottom: 24 },
     xAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8", formatter: (v: number) => `$${Math.round(v / 1_000_000)}M` },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085", formatter: (v: number) => `$${Math.round(v / 1_000_000)}M` },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     yAxis: {
       type: "category" as const,
@@ -111,14 +111,14 @@ export function ContractsPage() {
       data: (result?.by_entity ?? []).slice(0, 6).map((x) =>
         x.label.length > 26 ? `${x.label.slice(0, 26)}…` : x.label
       ),
-      axisLabel: { color: "#e2e8f0", fontSize: 11 },
+      axisLabel: { color: "#344054", fontSize: 11 },
     },
     series: [
       {
         name: "Valor (COP)",
         type: "bar" as const,
         data: (result?.by_entity ?? []).slice(0, 6).map((x) => Number(x.total_value_cop)),
-        itemStyle: { color: "#10b981", borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color: "#21966B", borderRadius: [0, 4, 4, 0] },
       },
     ],
   };
@@ -131,7 +131,7 @@ export function ContractsPage() {
         name: "Modalidad",
         type: "pie" as const,
         radius: ["42%", "72%"],
-        label: { color: "#cbd5e1", fontSize: 11 },
+        label: { color: "#344054", fontSize: 11 },
         data: (result?.by_modality ?? []).slice(0, 6).map((x) => ({
           name: x.label,
           value: x.count,

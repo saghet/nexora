@@ -55,19 +55,19 @@ export function DashboardPage() {
     xAxis: {
       type: "category" as const,
       data: (data?.charts.contracts_by_month ?? []).map((x) => x.label),
-      axisLabel: { color: "#94a3b8", fontSize: 10 },
+      axisLabel: { color: "#667085", fontSize: 10 },
     },
     yAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8" },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085" },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     series: [
       {
         name: "Contratos",
         type: "bar" as const,
         data: (data?.charts.contracts_by_month ?? []).map((x) => x.count),
-        itemStyle: { color: "#38bdf8", borderRadius: [4, 4, 0, 0] },
+        itemStyle: { color: "#245A9C", borderRadius: [4, 4, 0, 0] },
       },
     ],
   };
@@ -79,12 +79,12 @@ export function DashboardPage() {
     xAxis: {
       type: "category" as const,
       data: (data?.charts.opportunities_by_month ?? []).map((x) => x.label),
-      axisLabel: { color: "#94a3b8", fontSize: 10 },
+      axisLabel: { color: "#667085", fontSize: 10 },
     },
     yAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8" },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085" },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     series: [
       {
@@ -92,8 +92,8 @@ export function DashboardPage() {
         type: "line" as const,
         smooth: true,
         data: (data?.charts.opportunities_by_month ?? []).map((x) => x.count),
-        itemStyle: { color: "#10b981" },
-        areaStyle: { color: "rgba(16, 185, 129, 0.16)" },
+        itemStyle: { color: "#21966B" },
+        areaStyle: { color: "rgba(33, 150, 107, 0.14)" },
       },
     ],
   };
@@ -104,8 +104,8 @@ export function DashboardPage() {
     grid: { left: 160, right: 24, top: 16, bottom: 24 },
     xAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8", formatter: (v: number) => formatShortCOP(v) },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085", formatter: (v: number) => formatShortCOP(v) },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     yAxis: {
       type: "category" as const,
@@ -113,14 +113,14 @@ export function DashboardPage() {
       data: (data?.charts.top_entities ?? []).slice(0, 6).map((x) =>
         x.label.length > 26 ? `${x.label.slice(0, 26)}…` : x.label
       ),
-      axisLabel: { color: "#e2e8f0", fontSize: 11 },
+      axisLabel: { color: "#344054", fontSize: 11 },
     },
     series: [
       {
         name: "Valor (COP)",
         type: "bar" as const,
         data: (data?.charts.top_entities ?? []).slice(0, 6).map((x) => Number(x.total_value_cop)),
-        itemStyle: { color: "#10b981", borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color: "#21966B", borderRadius: [0, 4, 4, 0] },
       },
     ],
   };
@@ -131,8 +131,8 @@ export function DashboardPage() {
     grid: { left: 130, right: 20, top: 16, bottom: 24 },
     xAxis: {
       type: "value" as const,
-      axisLabel: { color: "#94a3b8" },
-      splitLine: { lineStyle: { color: "#1e293b" } },
+      axisLabel: { color: "#667085" },
+      splitLine: { lineStyle: { color: "#E2E8F0" } },
     },
     yAxis: {
       type: "category" as const,
@@ -140,14 +140,14 @@ export function DashboardPage() {
       data: (data?.charts.by_department ?? []).slice(0, 8).map((x) =>
         x.label.length > 20 ? `${x.label.slice(0, 20)}…` : x.label
       ),
-      axisLabel: { color: "#e2e8f0", fontSize: 11 },
+      axisLabel: { color: "#344054", fontSize: 11 },
     },
     series: [
       {
         name: "Contratos",
         type: "bar" as const,
         data: (data?.charts.by_department ?? []).slice(0, 8).map((x) => x.count),
-        itemStyle: { color: "#6366f1", borderRadius: [0, 4, 4, 0] },
+        itemStyle: { color: "#173568", borderRadius: [0, 4, 4, 0] },
       },
     ],
   };
@@ -160,7 +160,7 @@ export function DashboardPage() {
         name: "Modalidad",
         type: "pie" as const,
         radius: ["42%", "72%"],
-        label: { color: "#cbd5e1", fontSize: 11 },
+        label: { color: "#344054", fontSize: 11 },
         data: (data?.charts.by_modality ?? []).slice(0, 6).map((x) => ({ name: x.label, value: x.count })),
       },
     ],
@@ -174,7 +174,7 @@ export function DashboardPage() {
         name: "Sector",
         type: "pie" as const,
         radius: ["42%", "72%"],
-        label: { color: "#cbd5e1", fontSize: 11 },
+        label: { color: "#344054", fontSize: 11 },
         data: (data?.charts.by_sector ?? []).slice(0, 6).map((x) => ({ name: x.label, value: Number(x.total_value_cop) })),
       },
     ],

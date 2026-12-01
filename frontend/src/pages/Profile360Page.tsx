@@ -32,7 +32,7 @@ function StatusBadge({ status }: { status: string }) {
   }
   if (status === "OPEN_DATA_COINCIDENCE") {
     return (
-      <span className="badge" style={{ background: "rgba(245, 158, 11, 0.2)", color: "#fbbf24" }}>
+      <span className="badge" style={{ background: "rgba(230, 154, 50, 0.16)", color: "#B45309" }}>
         COINCIDENCIA DATOS ABIERTOS
       </span>
     );
@@ -120,7 +120,7 @@ export function Profile360Page() {
 
       {nominalResult && (
         <div className="card" style={{ marginBottom: 20 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#fbbf24", marginBottom: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#B45309", marginBottom: 8 }}>
             <AlertTriangle size={18} />
             <strong>Candidatos Nominales — Coincidencia NO Confirmada</strong>
           </div>
@@ -348,7 +348,7 @@ export function Profile360Page() {
           {/* 4. VERIFICACIONES */}
           <section className="card">
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-              <ShieldAlert size={18} color="#fbbf24" />
+              <ShieldAlert size={18} color="#B45309" />
               <strong>4. Verificaciones en Fuentes Oficiales (Cumplimiento Ley 1581)</strong>
             </div>
 
