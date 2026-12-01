@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { AlertTriangle, Compass, Database, Download, ExternalLink, FileSpreadsheet, RefreshCw } from "lucide-react";
+import { AlertTriangle, Compass, Database, Download, ExternalLink, FileSpreadsheet, RefreshCw, X } from "lucide-react";
 import { CopCurrencyInput } from "../components/CopCurrencyInput";
 import { EChartBox } from "../components/EChartBox";
 import { DepartmentItem, MarketDiscoveryResponse, MarketNiche, nexoraApi } from "../services/api";
@@ -26,6 +26,21 @@ export function MarketDiscoveryPage() {
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<MarketDiscoveryResponse | null>(null);
   const [selectedNiche, setSelectedNiche] = useState<MarketNiche | null>(null);
+  const [inspectModalOpen, setInspectModalOpen] = useState(false);
+
+  const openNicheInspection = (niche: MarketNiche) => {
+    setSelectedNiche(niche);
+    setInspectModalOpen(true);
+  };
+
+  useEffect(() => {
+    if (!inspectModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setInspectModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [inspectModalOpen]);
 
   const loadDiscovery = async (y = year, mv = maxValue, dept = department) => {
     setLoading(true);
@@ -285,7 +300,7 @@ export function MarketDiscoveryPage() {
                   <button
                     type="button"
                     className="btn btn-secondary btn-compact"
-                    onClick={() => setSelectedNiche(n)}
+                    onClick={() => openNicheInspection(n)}
                   >
                     Inspeccionar nicho
                   </button>
@@ -309,7 +324,10 @@ export function MarketDiscoveryPage() {
                 </thead>
                 <tbody>
                   {data.discovery.niches.map((n) => (
-                    <tr key={n.niche_name}>
+                    <tr
+                      key={n.niche_name}
+                      className={selectedNiche?.niche_name === n.niche_name ? "row-selected" : undefined}
+                    >
                       <td>
                         <div style={{ fontWeight: 600 }}>{n.niche_name}</div>
                         <div style={{ color: "var(--muted)", fontSize: "0.76rem" }}>{n.category}</div>
@@ -329,7 +347,7 @@ export function MarketDiscoveryPage() {
                           type="button"
                           className="btn btn-secondary"
                           style={{ padding: "4px 9px", fontSize: "0.78rem" }}
-                          onClick={() => setSelectedNiche(n)}
+                          onClick={() => openNicheInspection(n)}
                         >
                           Inspeccionar
                         </button>
@@ -340,6 +358,87 @@ export function MarketDiscoveryPage() {
               </table>
             </div>
           </div>
+
+          {inspectModalOpen && selectedNiche && (
+            <div
+              className="modal-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="niche-modal-title"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setInspectModalOpen(false);
+              }}
+            >
+              <div className="modal-dialog">
+                <div className="modal-header">
+                  <div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
+                      <span className="badge badge-ok">ÍNDICE {selectedNiche.opportunity_index}/100</span>
+                      <span className="badge badge-info">{selectedNiche.observable_competition_level}</span>
+                      <span className="badge badge-muted">{selectedNiche.demand_trend}</span>
+                    </div>
+                    <h3 id="niche-modal-title" style={{ color: "var(--text)", fontSize: "1.12rem", margin: 0 }}>
+                      {selectedNiche.niche_name}
+                    </h3>
+                    <p style={{ color: "var(--muted)", fontSize: "0.82rem", marginTop: 4 }}>
+                      Categoría: {selectedNiche.category} · Cobertura: {selectedNiche.departments_count} depto(s),{" "}
+                      {selectedNiche.municipalities_count} municipio(s) · {selectedNiche.contracts_count} contratos (
+                      {formatCOP(selectedNiche.total_value_cop)})
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="modal-close-btn"
+                    aria-label="Cerrar inspección de nicho"
+                    onClick={() => setInspectModalOpen(false)}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div className="modal-body">
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14 }}>
+                    <div style={{ background: "var(--bg)", padding: 12, borderRadius: 8, border: "1px solid var(--border)" }}>
+                      <strong style={{ fontSize: "0.84rem", color: "var(--success)" }}>Justificación del Puntaje</strong>
+                      <ul style={{ paddingLeft: 16, marginTop: 6, fontSize: "0.82rem", display: "grid", gap: 4 }}>
+                        {(selectedNiche.justification_reasons ?? []).map((r, i) => <li key={i}>{r}</li>)}
+                      </ul>
+                    </div>
+                    <div style={{ background: "var(--bg)", padding: 12, borderRadius: 8, border: "1px solid var(--border)" }}>
+                      <strong style={{ fontSize: "0.84rem", color: "#B45309" }}>Riesgos y Limitaciones</strong>
+                      <ul style={{ paddingLeft: 16, marginTop: 6, fontSize: "0.82rem", display: "grid", gap: 4 }}>
+                        {(selectedNiche.risks_and_limitations ?? []).map((r, i) => <li key={i}>{r}</li>)}
+                      </ul>
+                    </div>
+                    <div style={{ background: "var(--bg)", padding: 12, borderRadius: 8, border: "1px solid var(--border)" }}>
+                      <strong style={{ fontSize: "0.84rem", color: "var(--accent)" }}>Principales Entidades Compradoras</strong>
+                      <ul style={{ paddingLeft: 16, marginTop: 6, fontSize: "0.82rem", display: "grid", gap: 4 }}>
+                        {(selectedNiche.top_buyers ?? []).map((b, i) => (
+                          <li key={i}>{b.entity_name} ({b.count} ctr. · {formatCOP(b.total_value_cop)})</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div>
+                    <strong style={{ fontSize: "0.84rem" }}>Registros Originales SECOP II de Respaldo</strong>
+                    <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
+                      {(selectedNiche.sample_official_links ?? []).map((l) => (
+                        <div key={l.contract_id} style={{ fontSize: "0.8rem", background: "var(--bg)", padding: 10, borderRadius: 6, border: "1px solid var(--border)" }}>
+                          <strong>{l.entity_name}</strong> ({formatCOP(l.value_cop)}) — {l.object_preview}…{" "}
+                          {l.url && (
+                            <a href={l.url} target="_blank" rel="noreferrer" style={{ color: "var(--accent)", marginLeft: 6 }}>
+                              SECOP <ExternalLink size={11} />
+                            </a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {selectedNiche && (
             <div className="card">
